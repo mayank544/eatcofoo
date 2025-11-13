@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EatCoFoo - Smart Health Monitor</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1500&q=80') no-repeat center center/cover;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.75);
+      border-radius: 15px;
+      padding: 25px;
+      width: 95%;
+      max-width: 950px;
+      box-shadow: 0 0 20px rgba(0,255,136,0.4);
+    }
+
+    h1, h2 { text-align: center; color: #00ff88; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #fff;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #00ff88;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th { background: rgba(0,255,136,0.2); }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(45deg, #00ff88, #00b3ff);
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    .btn:hover { transform: scale(1.05); }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+
+    .form-section {
+      margin-bottom: 15px;
+    }
+
+    .plan {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .progress-box {
+      background: rgba(0,255,136,0.1);
+      border: 1px solid #00ff88;
+      padding: 15px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>EatCoFoo - Health & Diet Monitor</h1>
+    <div id="userInfo"></div>
+    <div id="dietArea"></div>
+  </div>
+
+  <script>
+    const name = localStorage.getItem('name') || '';
+    const gender = localStorage.getItem('gender') || '';
+    const goal = localStorage.getItem('goal') || '';
+    const patient = localStorage.getItem('patient') || '';
+    const dietData = JSON.parse(localStorage.getItem('dietPlan')) || null;
+
+    const userInfo = document.getElementById('userInfo');
+    const dietArea = document.getElementById('dietArea');
+
+    // ---------------- USER FORM ----------------
+    function renderUserForm() {
+      userInfo.innerHTML = `
+        <h2>${name || 'Welcome User'}</h2>
+        <div class="form-section">
+          <label>Gender:</label>
+          <select id="genderSelect">
+            <option value="${gender}" selected>${gender || 'Select gender'}</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-section">
+          <label>Are you a patient?</label>
+          <select id="patientSelect">
+            <option value="${patient}" selected>${patient || 'Select'}</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="form-section">
+          <label>Your Goal:</label>
+          <select id="goalSelect">
+            <option value="${goal}" selected>${goal || 'Select goal'}</option>
+            <option>Gain weight</option>
+            <option>Stay on weight</option>
+            <option>Lose weight</option>
+          </select>
+        </div>
+        <button class="btn" onclick="saveUserData()">Save & Continue</button>
+      `;
+    }
+
+    function saveUserData() {
+      localStorage.setItem('gender', document.getElementById('genderSelect').value);
+      localStorage.setItem('patient', document.getElementById('patientSelect').value);
+      localStorage.setItem('goal', document.getElementById('goalSelect').value);
+      alert('✅ Details saved successfully!');
+      showDashboard();
+    }
+
+    // ---------------- DIET GENERATOR ----------------
+    function generatePlan() {
+      const g = localStorage.getItem('gender');
+      const p = localStorage.getItem('patient');
+      const go = localStorage.getItem('goal');
+      const plan = [];
+
+      for (let i = 1; i <= 7; i++) {
+        let meal = '', exercise = '', duration = '', water = 0, sleep = 0;
+        if (go === 'Gain weight') {
+          meal = g === 'Female' ? 'Paneer, Rice, Milkshake, Nuts' : 'Eggs, Chicken, Rice, Banana shake';
+          exercise = 'Weight Training + Compound lifts';
+          duration = '45 mins';
+          water = 2.5; sleep = 8;
+        } else if (go === 'Lose weight') {
+          meal = g === 'Female' ? 'Oats, Salad, Fruits, Herbal tea' : 'Brown rice, Soup, Boiled eggs, Green tea';
+          exercise = 'Cardio + HIIT';
+          duration = '40 mins';
+          water = 3; sleep = 7;
+        } else {
+          meal = 'Balanced diet: Proteins, Veggies, Fruits, Water';
+          exercise = 'Jog + Stretch';
+          duration = '30 mins';
+          water = 2.5; sleep = 7;
+        }
+        if (p === 'Yes') meal += ' (Low salt/sugar for patient)';
+        plan.push({ day: i, meal, exercise, duration, water, sleep, done: false, weight: '' });
+      }
+      return plan;
+    }
+
+    // ---------------- MAKE DIET ----------------
+    function showMakeDiet() {
+      const autoPlan = generatePlan();
+      let html = '<h2>Create Your 7-Day Diet Plan</h2>';
+      autoPlan.forEach((d, i) => {
+        html += `
+          <div class="plan">
+            <h3>Day ${i + 1}</h3>
+            <label>Meal:</label>
+            <textarea id="meal${i+1}">${d.meal}</textarea>
+            <label>Exercise:</label>
+            <textarea id="exercise${i+1}">${d.exercise}</textarea>
+            <label>Duration:</label>
+            <textarea id="duration${i+1}">${d.duration}</textarea>
+            <label>Water Intake (liters):</label>
+            <input type="number" id="water${i+1}" value="${d.water}">
+            <label>Sleep Hours:</label>
+            <input type="number" id="sleep${i+1}" value="${d.sleep}">
+          </div>`;
+      });
+      html += `<button class="btn" onclick="saveDiet()">Save My Diet</button>`;
+      dietArea.innerHTML = html;
+    }
+
+    function saveDiet() {
+      const plan = [];
+      for (let i = 1; i <= 7; i++) {
+        plan.push({
+          meal: document.getElementById(`meal${i}`).value,
+          exercise: document.getElementById(`exercise${i}`).value,
+          duration: document.getElementById(`duration${i}`).value,
+          water: document.getElementById(`water${i}`).value,
+          sleep: document.getElementById(`sleep${i}`).value,
+          done: false,
+          weight: ''
+        });
+      }
+      localStorage.setItem('dietPlan', JSON.stringify(plan));
+      alert('✅ Diet Saved Successfully!');
+      showDashboard();
+    }
+
+    // ---------------- DASHBOARD ----------------
+    function showDashboard() {
+      const gender = localStorage.getItem('gender');
+      const goal = localStorage.getItem('goal');
+      const patient = localStorage.getItem('patient');
+      const plan = JSON.parse(localStorage.getItem('dietPlan'));
+
+      userInfo.innerHTML = `
+        <h2>${name || 'User Dashboard'}</h2>
+        <p><strong>Gender:</strong> ${gender || 'N/A'} | <strong>Goal:</strong> ${goal || 'N/A'} | <strong>Patient:</strong> ${patient || 'N/A'}</p>
+      `;
+
+      if (!plan) {
+        dietArea.innerHTML = `<p style="text-align:center;">No diet plan created yet.</p>
+          <button class="btn" onclick="showMakeDiet()">Go & Make Your Diet</button>`;
+      } else {
+        let html = `
+          <h2>Your Weekly Monitoring</h2>
+          <table>
+            <tr><th>Day</th><th>Meal</th><th>Exercise</th><th>Duration</th><th>Water (L)</th><th>Sleep (Hr)</th><th>Weight</th><th>Done?</th></tr>`;
+        plan.forEach((d, i) => {
+          html += `
+            <tr>
+              <td>Day ${i+1}</td>
+              <td>${d.meal}</td>
+              <td>${d.exercise}</td>
+              <td>${d.duration}</td>
+              <td>${d.water}</td>
+              <td>${d.sleep}</td>
+              <td><input type="number" id="w${i}" value="${d.weight}" placeholder="kg" style="width:60px"></td>
+              <td><input type="checkbox" id="c${i}" ${d.done ? 'checked' : ''}></td>
+            </tr>`;
+        });
+        html += `</table>
+          <button class="btn" onclick="updateProgress()">Save Progress</button>
+          <button class="btn" onclick="showMakeDiet()">Edit My Diet</button>
+          <div class="progress-box" id="summary"></div>`;
+        dietArea.innerHTML = html;
+        updateSummary(plan);
+      }
+    }
+
+    // ---------------- PROGRESS ----------------
+    function updateProgress() {
+      const plan = JSON.parse(localStorage.getItem('dietPlan'));
+      for (let i = 0; i < 7; i++) {
+        plan[i].done = document.getElementById(`c${i}`).checked;
+        plan[i].weight = document.getElementById(`w${i}`).value;
+      }
+      localStorage.setItem('dietPlan', JSON.stringify(plan));
+      updateSummary(plan);
+      alert('✅ Progress Updated!');
+    }
+
+    function updateSummary(plan) {
+      const doneDays = plan.filter(d => d.done).length;
+      const total = plan.length;
+      const avgWeight = plan.map(d => parseFloat(d.weight) || 0).filter(v => v > 0);
+      const avg = avgWeight.length ? (avgWeight.reduce((a,b)=>a+b,0)/avgWeight.length).toFixed(1) : 'N/A';
+      document.getElementById('summary').innerHTML = `
+        <h3>Weekly Summary</h3>
+        <p>Completed Days: <strong>${doneDays}/${total}</strong></p>
+        <p>Average Weight: <strong>${avg} kg</strong></p>
+        <p>Keep going strong! 💪</p>
+      `;
+    }
+
+    // Initial Render
+    if (!gender || !goal) renderUserForm();
+    else showDashboard();
+  </script>
+</body>
+</html>

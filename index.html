@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EatCoFoo - Login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: url('1.jpg') no-repeat center center/cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(3px);
+    }
+
+    .login-container {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 40px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      color: white;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #00ff88;
+      letter-spacing: 1px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      font-weight: 500;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    select {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    select option {
+      color: #000;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(45deg, #00ff88, #00b3ff);
+      border: none;
+      border-radius: 8px;
+      color: black;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      background: linear-gradient(45deg, #00b3ff, #00ff88);
+    }
+
+    .footer-text {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 13px;
+      color: #ccc;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>EatCoFoo - Member Login</h2>
+    <form id="userForm">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Enter your name" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+      </div>
+      <div class="form-group">
+        <label for="gender">Gender</label>
+        <select id="gender" required>
+          <option value="">Select your gender</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="patient">Are you a patient?</label>
+        <select id="patient" required>
+          <option value="">Select</option>
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="goal">You want to:</label>
+        <select id="goal" required>
+          <option value="">Select your goal</option>
+          <option>Gain weight</option>
+          <option>Stay on weight</option>
+          <option>Lose weight</option>
+        </select>
+      </div>
+      <button type="submit" class="btn">Submit</button>
+      <p class="footer-text">© 2025 EatCoFoo | Stay Fit. Stay Healthy.</p>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('userForm');
+
+    // Load saved data
+    window.onload = () => {
+      document.getElementById('name').value = localStorage.getItem('name') || '';
+      document.getElementById('email').value = localStorage.getItem('email') || '';
+      document.getElementById('gender').value = localStorage.getItem('gender') || '';
+      document.getElementById('patient').value = localStorage.getItem('patient') || '';
+      document.getElementById('goal').value = localStorage.getItem('goal') || '';
+    };
+
+    // Save data on submit
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('name', document.getElementById('name').value);
+      localStorage.setItem('email', document.getElementById('email').value);
+      localStorage.setItem('gender', document.getElementById('gender').value);
+      localStorage.setItem('patient', document.getElementById('patient').value);
+      localStorage.setItem('goal', document.getElementById('goal').value);
+
+      window.location.href = "dashboard.html";
+    });
+  </script>
+</body>
+</html>
